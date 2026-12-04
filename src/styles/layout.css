@@ -58,6 +58,17 @@ html[data-industry="3"] .hero-figure { background: color-mix(in oklch, var(--acc
 .run-choice { text-align: left; display: grid; gap: 3px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); color: var(--fg); }
 .run-choice[aria-pressed=true] { border-left: 4px solid var(--accent); padding-left: 9px; background: var(--panel-strong); }
 .signed-note { padding: 13px 16px; background: var(--panel-strong); margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet-panel { display: grid; gap: 14px; }
+.sheet-meta { margin-bottom: 0; font-size: 13px; }
+.sheet-panel .table-scroll td input { min-height: 34px; }
+.sheet-rule { font-size: 12px; padding: 10px 12px; background: var(--panel-strong); margin-bottom: 0; }
+.receipt-box, .ledger-box, .reconcile-report { border: 1px solid var(--line); padding: 14px; background: var(--bg); }
+.receipt-box h3, .ledger-box h3, .reconcile-report h3 { margin-bottom: 6px; }
+.receipt-box textarea { font-family: var(--code); font-size: 13px; margin-bottom: 10px; }
+.ledger-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 9px; max-height: 260px; overflow: auto; }
+.ledger-list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: 13px; }
+.ledger-list small { display: block; margin-top: 2px; }
+.reconcile-report > p { font-size: 13px; }
 @media (max-width: 980px) {
   .masthead { gap: 16px; padding-inline: 23px; }
   .masthead nav { gap: 14px; justify-content: start; }

@@ -1,12 +1,13 @@
 import { fields, seedRecords } from '../domain/records'
 import { controls } from '../domain/controls'
+import { createSheet, parseReceipts, reconcile, resendPending, retitleChapter } from '../domain/publish'
 import { readState, writeState } from './storage'
 import { createSnapshot } from './snapshots'
 import { validateFields } from './validation'
-import type { Item, Parameters, Role, State } from './types'
+import type { Item, Parameters, ReconcileReport, Role, State } from './types'
 
 export function createWorkspace() {
-  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], role: 'operator' }
+  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], sheets: [], role: 'operator' }
   const observers = new Set<() => void>()
 
   function commit(next: State) {
@@ -16,6 +17,12 @@ export function createWorkspace() {
       for (const refresh of observers) refresh()
     }
     return error
+  }
+
+  function updateSheet(runId: string, mutate: (sheet: NonNullable<State['sheets'][number]>) => State['sheets'][number]) {
+    const sheet = current.sheets.find(item => item.runId === runId)
+    if (!sheet) return '这份发布单还没有建立，请先生成待确认章节。'
+    return commit({ ...current, sheets: current.sheets.map(item => item.runId === runId ? mutate(item) : item) })
   }
 
   return {
@@ -58,6 +65,33 @@ export function createWorkspace() {
       if (current.handoffs.some(handoff => handoff.runId === runId)) return '这份记录已签发。'
       const handoffs = [{ runId, at: new Date().toISOString(), note: note.trim() }, ...current.handoffs]
       return commit({ ...current, handoffs })
+    },
+    openSheet(runId: string) {
+      if (current.role === 'reader') return '访客仅可查看发布单。'
+      const run = current.runs.find(item => item.id === runId)
+      if (!run) return '这份演算记录已经不存在。'
+      if (current.sheets.some(sheet => sheet.runId === runId)) return ''
+      return commit({ ...current, sheets: [createSheet(run), ...current.sheets] })
+    },
+    retitle(runId: string, chapterId: string, title: string) {
+      if (current.role === 'reader') return '访客仅可查看发布单。'
+      if (!title.trim()) return '发布标题不能为空。'
+      return updateSheet(runId, sheet => retitleChapter(sheet, chapterId, title))
+    },
+    resend(runId: string) {
+      if (current.role === 'reader') return '访客仅可查看发布单。'
+      return updateSheet(runId, sheet => resendPending(sheet))
+    },
+    importReceipts(runId: string, text: string): { error: string; report?: ReconcileReport } {
+      if (current.role === 'reader') return { error: '访客仅可查看发布单。' }
+      const sheet = current.sheets.find(item => item.runId === runId)
+      if (!sheet) return { error: '这份发布单还没有建立，请先生成待确认章节。' }
+      const { receipts, errors } = parseReceipts(text)
+      if (!receipts.length) return { error: errors[0] ?? '没有可导入的回执。' }
+      const outcome = reconcile(sheet, receipts)
+      const error = commit({ ...current, sheets: current.sheets.map(item => item.runId === runId ? outcome.sheet : item) })
+      if (error) return { error }
+      return { error: errors.join(' '), report: outcome.report }
     },
   }
 }

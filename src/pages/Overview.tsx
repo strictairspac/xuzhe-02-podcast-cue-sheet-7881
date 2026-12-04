@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom'
 import { meta } from '../core/workspace'
 import { evaluate } from '../domain/analysis'
 import { scenarios } from '../domain/controls'
+import { sheetProgress } from '../domain/publish'
 import { useWorkspace } from '../store'
 import PlotPanel from '../components/PlotPanel'
 
 export default function Overview() {
-  const { items, runs, handoffs } = useWorkspace()
+  const { items, runs, handoffs, sheets } = useWorkspace()
   const current = runs[0] || { result: evaluate(items, scenarios[0].values) }
+  const delivered = sheets.filter(sheet => sheetProgress(sheet).delivered).length
   return <main>
     <section className="hero">
       <div className="hero-copy">
@@ -23,7 +25,7 @@ export default function Overview() {
     </section>
     <div className="overview-grid">
       <section className="panel"><h2>今日工作</h2><p>{meta.scenario}</p><ol className="inline-list">{meta.playbook.slice(0, 3).map(step => <li key={step}>{step}</li>)}</ol></section>
-      <section className="panel"><h2>工作区进度</h2><p>{items.length} 条{meta.unit} · {runs.length} 份演算 · {handoffs.length} 份已签发交接凭证</p>
+      <section className="panel"><h2>工作区进度</h2><p>{items.length} 条{meta.unit} · {runs.length} 份演算 · {sheets.length} 张发布单（{delivered} 张已交付） · {handoffs.length} 份已签发交接凭证</p>
         <Link className="app-link" to="/handoff">查看{meta.modules[3]}</Link>
       </section>
     </div>

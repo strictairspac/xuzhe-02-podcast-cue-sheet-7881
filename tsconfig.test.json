@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "outDir": "dist-test",
+    "noEmit": false,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": [
+    "src/domain/publish.ts",
+    "src/domain/publish.test.ts",
+    "src/core/types.ts"
+  ],
+  "exclude": []
+}

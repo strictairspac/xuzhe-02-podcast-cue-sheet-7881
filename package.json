@@ -7,24 +7,26 @@
     "dev": "vite",
     "check": "tsc --noEmit",
     "build": "npm run check && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "tsc -p tsconfig.test.json && node -e \"require('fs').writeFileSync('dist-test/package.json','{\\\"type\\\":\\\"module\\\"}')\" && node --test 'dist-test/**/*.test.js'"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@fontsource/barlow": "5.2.8",
     "@fontsource/ibm-plex-mono": "5.2.7",
+    "@mui/material": "^7.3.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "^6.30.1",
-    "zustand": "^5.0.8",
-    "@mui/material": "^7.3.1",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1"
+    "zustand": "^5.0.8"
   },
   "devDependencies": {
-    "vite": "^6.4.1",
-    "typescript": "~5.9.3",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@types/node": "^22.20.7",
     "@types/react": "^18.3.24",
-    "@types/react-dom": "^18.3.7"
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.1"
   }
 }

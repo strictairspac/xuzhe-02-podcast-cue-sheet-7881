@@ -13,4 +13,54 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type ChapterStatus = 'pending' | 'confirmed'
+export type PublishChapter = {
+  id: string
+  sourceTitle: string
+  publishTitle: string
+  at: number
+  time: string
+  version: number
+  status: ChapterStatus
+  confirmedAt: string
+}
+export type PublishBatch = {
+  id: string
+  at: string
+  kind: 'initial' | 'resend'
+  chapterIds: string[]
+  receiptCount: number
+}
+export type ReceiptLedgerEntry = {
+  receiptId: string
+  batchId: string
+  chapterId: string
+  title: string
+  time: string
+  at: string
+  matched: boolean
+  reason: string
+}
+export type PublishSheet = {
+  runId: string
+  createdAt: string
+  chapters: PublishChapter[]
+  batches: PublishBatch[]
+  ledger: ReceiptLedgerEntry[]
+}
+export type ReconcileReport = {
+  total: number
+  confirmedNow: number
+  pending: number
+  skipped: number
+  invalid: number
+  rows: { receiptId: string; title: string; time: string; outcome: 'confirmed' | 'pending' | 'skipped' | 'invalid'; detail: string }[]
+}
+export type State = {
+  items: Item[]
+  runs: Snapshot[]
+  handoffs: Handoff[]
+  sheets: PublishSheet[]
+  role: Role
+}
